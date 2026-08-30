@@ -1,0 +1,6 @@
+{
+  "name": "BREW. Specialty Coffee",
+  "description": "Artisan specialty coffee roastery featuring interactive portal hero, physical card deck, and complete e-commerce experience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
