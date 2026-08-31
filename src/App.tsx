@@ -11,10 +11,10 @@ import { PortalHero } from './components/PortalHero';
 import { PhilosophySection } from './components/PhilosophySection';
 import { CoffeeCollection } from './components/CoffeeCollection';
 import { EaterySection } from './components/EaterySection';
-import { RoasterSection } from './components/RoasterSection';
-import { EventsSection } from './components/EventsSection';
+import { ReviewsSection } from './components/ReviewsSection';
 import { ClosingSection } from './components/ClosingSection';
 import { Footer } from './components/Footer';
+import { AboutUsModal } from './components/AboutUsModal';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { ProductCatalogModal } from './components/ProductCatalogModal';
 import { CartDrawer } from './components/CartDrawer';
@@ -24,6 +24,7 @@ import { AuthModal } from './components/AuthModal';
 import { AccountModal } from './components/AccountModal';
 import { JournalModal } from './components/JournalModal';
 import { ContactModal } from './components/ContactModal';
+import { LocationModal } from './components/LocationModal';
 import { EventBookingModal } from './components/EventBookingModal';
 import { ScrollCoffeeCup } from './components/ScrollCoffeeCup';
 
@@ -36,12 +37,14 @@ export default function App() {
   // Active Modals & Overlays
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
 
@@ -52,6 +55,40 @@ export default function App() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  // Prevent background scrolling whenever any modal or drawer is open
+  const isAnyModalOpen = Boolean(
+    isCatalogOpen ||
+    isAboutOpen ||
+    isCartOpen ||
+    isCheckoutOpen ||
+    isAuthOpen ||
+    isAccountOpen ||
+    isJournalOpen ||
+    isContactOpen ||
+    isLocationOpen ||
+    selectedProduct ||
+    selectedEvent ||
+    confirmedOrder
+  );
+
+  useEffect(() => {
+    if (isAnyModalOpen) {
+      const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = 'hidden';
+      if (scrollBarWidth > 0) {
+        document.body.style.paddingRight = `${scrollBarWidth}px`;
+      }
+
+      return () => {
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+      };
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+    }
+  }, [isAnyModalOpen]);
 
   // Initial Data Fetch
   useEffect(() => {
@@ -145,6 +182,8 @@ export default function App() {
         onOpenCatalog={() => setIsCatalogOpen(true)}
         onOpenJournal={() => setIsJournalOpen(true)}
         onOpenContact={() => setIsContactOpen(true)}
+        onOpenAbout={() => setIsAboutOpen(true)}
+        onOpenLocation={() => setIsLocationOpen(true)}
         onScrollToSection={scrollToSection}
       />
 
@@ -161,6 +200,7 @@ export default function App() {
       <PhilosophySection
         onExploreCoffee={() => scrollToSection('coffee-collection-section')}
         onReadJournal={() => setIsJournalOpen(true)}
+        onOpenAbout={() => setIsAboutOpen(true)}
       />
 
       {/* 3. Coffee Collection & Interactive Physical Throwable Card Deck */}
@@ -185,28 +225,46 @@ export default function App() {
         onExploreCoffee={() => setIsCatalogOpen(true)}
       />
 
-      {/* 4. Hairline-Ruled Roasters Roster List */}
-      <RoasterSection />
+      {/* 4. Community & Verified Patron Tasting Reviews */}
+      <ReviewsSection
+        currentUser={currentUser}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        onExploreCoffee={() => setIsCatalogOpen(true)}
+      />
 
-      {/* 5. Editorial Workshop & Masterclass Dates */}
-      <EventsSection onBookEvent={(evt) => setSelectedEvent(evt)} />
-
-      {/* 6. Closing Section with Cropped Signature Wordmark */}
+      {/* 5. Closing Section with Cropped Signature Wordmark */}
       <ClosingSection
         onShopClick={() => setIsCatalogOpen(true)}
         onContactClick={() => setIsContactOpen(true)}
         onOpenJournal={() => setIsJournalOpen(true)}
       />
 
-      {/* 7. Comprehensive Editorial Footer */}
+      {/* 6. Comprehensive Editorial Footer */}
       <Footer
         onOpenCatalog={() => setIsCatalogOpen(true)}
         onOpenJournal={() => setIsJournalOpen(true)}
         onOpenContact={() => setIsContactOpen(true)}
+        onOpenAbout={() => setIsAboutOpen(true)}
         onScrollToSection={scrollToSection}
       />
 
       {/* Modals & Dialogs */}
+      <AboutUsModal
+        isOpen={isAboutOpen}
+        onClose={() => setIsAboutOpen(false)}
+        onExploreCoffee={() => {
+          setIsAboutOpen(false);
+          setIsCatalogOpen(true);
+        }}
+      />
+      <LocationModal
+        isOpen={isLocationOpen}
+        onClose={() => setIsLocationOpen(false)}
+        onExploreCoffee={() => {
+          setIsLocationOpen(false);
+          setIsCatalogOpen(true);
+        }}
+      />
       <ProductDetailModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}

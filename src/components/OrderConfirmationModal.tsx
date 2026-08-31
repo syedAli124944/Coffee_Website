@@ -31,6 +31,15 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
     }
   }, [isOpen, order]);
 
+  useEffect(() => {
+    if (!isOpen || !order) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, order, onClose]);
+
   if (!isOpen || !order) return null;
 
   return (
@@ -39,8 +48,12 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
       className="fixed inset-0 z-50 overflow-y-auto bg-[#4A3428]/45 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
-      <div className="relative w-full max-w-2xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-6">
+      <div
+        className="relative w-full max-w-2xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-6"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="p-6 sm:p-8 bg-[#EDE3D2]/70 border-b border-[rgba(74,52,40,0.12)] text-center relative">
           <button

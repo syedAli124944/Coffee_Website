@@ -4,11 +4,13 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 interface PhilosophySectionProps {
   onExploreCoffee: () => void;
   onReadJournal: () => void;
+  onOpenAbout?: () => void;
 }
 
 export const PhilosophySection: React.FC<PhilosophySectionProps> = ({
   onExploreCoffee,
-  onReadJournal
+  onReadJournal,
+  onOpenAbout
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -93,7 +95,7 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({
           </div>
 
           {/* Interactive CTAs */}
-          <div className="pt-2 flex flex-wrap items-center gap-4">
+          <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
             <button
               onClick={onExploreCoffee}
               className="inline-flex items-center gap-2.5 px-6 py-3 bg-[#4A3428] hover:bg-[#6B4632] text-[#F7F2E8] text-xs font-sora font-semibold tracking-[0.14em] uppercase rounded-full transition-all duration-200 cursor-pointer shadow-sm active:scale-95"
@@ -102,11 +104,20 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({
               <ArrowRight className="w-3.5 h-3.5 text-[#B97845]" />
             </button>
 
+            {onOpenAbout && (
+              <button
+                onClick={onOpenAbout}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#EDE3D2] hover:bg-[#EDE3D2]/80 text-[#4A3428] text-xs font-sora font-semibold tracking-[0.14em] uppercase rounded-full border border-[rgba(74,52,40,0.18)] transition-all duration-200 cursor-pointer"
+              >
+                <span>ABOUT US & ROASTERS</span>
+              </button>
+            )}
+
             <button
               onClick={onReadJournal}
-              className="inline-flex items-center gap-2 px-5 py-3 bg-[#EDE3D2] hover:bg-[#EDE3D2]/80 text-[#4A3428] text-xs font-sora font-semibold tracking-[0.14em] uppercase rounded-full border border-[rgba(74,52,40,0.18)] transition-all duration-200 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-3 bg-transparent hover:bg-[#EDE3D2]/60 text-[#6B4632] text-xs font-sora font-semibold tracking-[0.14em] uppercase rounded-full border border-[rgba(74,52,40,0.14)] transition-all duration-200 cursor-pointer"
             >
-              <span>READ THE JOURNAL</span>
+              <span>READ JOURNAL</span>
             </button>
           </div>
         </div>
@@ -152,6 +163,12 @@ export const PhilosophySection: React.FC<PhilosophySectionProps> = ({
         <img
           src="https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?q=80&w=800&auto=format&fit=crop"
           alt="Artisanal roasted single-origin coffee beans"
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.src = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=1200&auto=format&fit=crop';
+          }}
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-[#4A3428]/10 mix-blend-multiply" />

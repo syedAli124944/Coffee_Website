@@ -17,14 +17,22 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onClose,
   onLogout
 }) => {
-  if (!isOpen || !currentUser) return null;
-
   const [activeTab, setActiveTab] = useState<'orders' | 'profile' | 'addresses'>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!currentUser) return;
     setLoadingOrders(true);
     api.getOrders({ customerId: currentUser.id, email: currentUser.email })
       .then((data) => {
@@ -34,14 +42,20 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       .catch(() => setLoadingOrders(false));
   }, [currentUser]);
 
+  if (!isOpen || !currentUser) return null;
+
   return (
     <div
       id="account-modal-overlay"
       className="fixed inset-0 z-50 overflow-y-auto bg-[#4A3428]/45 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
-      <div className="relative w-full max-w-3xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-6 flex flex-col max-h-[88vh]">
+      <div
+        className="relative w-full max-w-3xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-6 flex flex-col max-h-[88vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="p-6 border-b border-[rgba(74,52,40,0.12)] bg-[#EDE3D2]/50 flex items-center justify-between">
           <div className="flex items-center gap-3">

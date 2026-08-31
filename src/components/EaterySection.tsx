@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Utensils, Sparkles, Plus, Check, Coffee, Heart, Info, ArrowUpRight, Flame } from 'lucide-react';
 import { EateryItem } from '../types';
 import { EATERY_ITEMS } from '../data/eateryData';
@@ -12,6 +12,28 @@ export const EaterySection: React.FC<EaterySectionProps> = ({ onAddEateryItem, o
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL PAIRINGS');
   const [addedItemIds, setAddedItemIds] = useState<Record<string, boolean>>({});
   const [activeDetailItem, setActiveDetailItem] = useState<EateryItem | null>(null);
+
+  // Lock background scroll and listen for Escape key when eatery item modal is open
+  useEffect(() => {
+    if (!activeDetailItem) {
+      document.body.style.overflow = '';
+      return;
+    }
+
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDetailItem(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeDetailItem]);
 
   const categories = ['ALL PAIRINGS', 'Breads & Toast', 'Pancakes & Sweets', 'Pastries & Buns', 'Savory Tartines'];
 
@@ -86,8 +108,13 @@ export const EaterySection: React.FC<EaterySectionProps> = ({ onAddEateryItem, o
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                   loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=1200&auto=format&fit=crop';
+                  }}
+                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                 />
                 
                 {/* Subtle Gradient Overlay */}
@@ -182,12 +209,22 @@ export const EaterySection: React.FC<EaterySectionProps> = ({ onAddEateryItem, o
           className="fixed inset-0 z-50 overflow-y-auto bg-[#4A3428]/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn"
           role="dialog"
           aria-modal="true"
+          onClick={() => setActiveDetailItem(null)}
         >
-          <div className="relative w-full max-w-lg bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-6">
+          <div
+            className="relative w-full max-w-lg bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-6"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="relative h-64 w-full bg-[#EDE3D2]">
               <img
                 src={activeDetailItem.image}
                 alt={activeDetailItem.name}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=1200&auto=format&fit=crop';
+                }}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#4A3428]/70 via-transparent to-transparent" />

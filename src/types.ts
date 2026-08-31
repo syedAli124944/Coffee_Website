@@ -165,3 +165,19 @@ export interface JournalArticle {
   image: string;
   author: string;
 }
+
+export interface ReviewItem {
+  id: string;
+  authorName: string;
+  authorAvatar?: string;
+  authorTitle?: string;
+  rating: number; // 1-5
+  date: string;
+  formattedDate: string;
+  title: string;
+  content: string;
+  productOrExperience?: string;
+  isVerifiedBuyer: boolean;
+  helpfulCount: number;
+  tags?: string[];
+}

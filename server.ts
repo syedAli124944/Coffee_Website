@@ -3,7 +3,8 @@ import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { INITIAL_PRODUCTS, ROASTER_ROSTER, EVENTS_DATA, JOURNAL_ARTICLES } from './src/data/coffeeData.ts';
 import { EATERY_ITEMS } from './src/data/eateryData.ts';
-import { Product, CartItem, Cart, User, Order, DeliveryAddress, GrindType } from './src/types.ts';
+import { INITIAL_REVIEWS } from './src/data/reviewsData.ts';
+import { Product, CartItem, Cart, User, Order, DeliveryAddress, GrindType, ReviewItem } from './src/types.ts';
 
 const app = express();
 const PORT = 3000;
@@ -121,6 +122,7 @@ let ordersDb: Order[] = [
 ];
 
 let eventBookings: { id: string; eventId: string; email: string; name: string; spots: number; createdAt: string }[] = [];
+let reviewsDb: ReviewItem[] = [...INITIAL_REVIEWS];
 
 // Helper functions for cart recalculations
 function calculateCartTotals(items: CartItem[]): Cart {
@@ -545,13 +547,82 @@ app.get('/api/eatery', (_req: Request, res: Response) => {
   res.json({ success: true, items: EATERY_ITEMS });
 });
 
+// 7. Reviews API (Persistent Community Reviews)
+app.get('/api/reviews', (_req: Request, res: Response) => {
+  res.json({ success: true, reviews: reviewsDb });
+});
+
+app.post('/api/reviews', (req: Request, res: Response) => {
+  try {
+    const {
+      authorName,
+      authorAvatar,
+      authorTitle,
+      rating,
+      title,
+      content,
+      productOrExperience,
+      isVerifiedBuyer = true,
+      tags = []
+    } = req.body;
+
+    if (!authorName || !rating || !title || !content) {
+      res.status(400).json({ success: false, error: 'Name, rating, title, and review content are required.' });
+      return;
+    }
+
+    const numericRating = Math.min(5, Math.max(1, Number(rating) || 5));
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+    const newReview: ReviewItem = {
+      id: `rev_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      authorName: authorName.trim(),
+      authorAvatar: authorAvatar || `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=400&auto=format&fit=crop`,
+      authorTitle: authorTitle?.trim() || 'Verified Coffee Lover',
+      rating: numericRating,
+      date: now.toISOString(),
+      formattedDate,
+      title: title.trim(),
+      content: content.trim(),
+      productOrExperience: productOrExperience?.trim() || 'Specialty Coffee Roastery',
+      isVerifiedBuyer: Boolean(isVerifiedBuyer),
+      helpfulCount: 0,
+      tags: Array.isArray(tags) && tags.length > 0 ? tags : ['Specialty Coffee', 'Verified Review']
+    };
+
+    reviewsDb.unshift(newReview);
+    res.status(201).json({ success: true, review: newReview, reviews: reviewsDb });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message || 'Failed to submit review' });
+  }
+});
+
+app.post('/api/reviews/:id/helpful', (req: Request, res: Response) => {
+  const { id } = req.params;
+  const review = reviewsDb.find(r => r.id === id);
+  if (!review) {
+    res.status(404).json({ success: false, error: 'Review not found' });
+    return;
+  }
+  review.helpfulCount = (review.helpfulCount || 0) + 1;
+  res.json({ success: true, review, helpfulCount: review.helpfulCount });
+});
+
 // ----------------------------------------------------
 // VITE & STATIC MIDDLEWARE SETUP
 // ----------------------------------------------------
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const isHmrDisabled = process.env.DISABLE_HMR === 'true' || true;
     const vite = await createViteServer({
-      server: { middlewareMode: true, host: '0.0.0.0', port: 3000 },
+      server: {
+        middlewareMode: true,
+        host: '0.0.0.0',
+        port: 3000,
+        hmr: isHmrDisabled ? false : undefined,
+        watch: isHmrDisabled ? null : undefined,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);

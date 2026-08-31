@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Filter, ShoppingBag, ArrowRight, Sparkles, SlidersHorizontal, AlertCircle, RefreshCw, Check } from 'lucide-react';
 import { Product, Cart } from '../types';
 
@@ -21,12 +21,19 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
   onSelectProduct,
   onAddToCart
 }) => {
-  if (!isOpen) return null;
-
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRoast, setSelectedRoast] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [addedItemMap, setAddedItemMap] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const totalCartCount = cart?.items.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
@@ -98,14 +105,20 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
     setSelectedRoast('ALL');
   };
 
+  if (!isOpen) return null;
+
   return (
     <div
       id="product-catalog-modal"
       className="fixed inset-0 z-50 overflow-y-auto bg-[#4A3428]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 lg:p-8 animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
-      <div className="relative w-full max-w-5xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-4 flex flex-col max-h-[92vh]">
+      <div
+        className="relative w-full max-w-5xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-4 flex flex-col max-h-[92vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header Bar with Prominent Cart Notification & Close Button */}
         <div className="px-5 sm:px-8 py-4 sm:py-5 border-b border-[rgba(74,52,40,0.12)] bg-[#EDE3D2]/70 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
@@ -294,6 +307,12 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
                         <img
                           src={product.images[0]}
                           alt={product.name}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            e.currentTarget.src = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=1200&auto=format&fit=crop';
+                          }}
                           className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                         />
                         <div className="absolute top-2.5 left-2.5 bg-[#F7F2E8]/90 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[9.5px] font-sora font-semibold uppercase text-[#6B4632] border border-[rgba(74,52,40,0.1)]">

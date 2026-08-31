@@ -5,6 +5,7 @@ interface FooterProps {
   onOpenCatalog: () => void;
   onOpenJournal: () => void;
   onOpenContact: () => void;
+  onOpenAbout?: () => void;
   onScrollToSection: (sectionId: string) => void;
 }
 
@@ -12,6 +13,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenCatalog,
   onOpenJournal,
   onOpenContact,
+  onOpenAbout,
   onScrollToSection
 }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -245,18 +247,18 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
-                  onClick={() => onScrollToSection('roaster-section')}
+                  onClick={onOpenAbout || (() => onScrollToSection('philosophy-section'))}
                   className="hover:text-[#B97845] transition-colors cursor-pointer text-left"
                 >
-                  Roasting & Drum Profiles
+                  About Us & Origin Partners
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => onScrollToSection('philosophy-section')}
+                  onClick={onOpenAbout || (() => onScrollToSection('philosophy-section'))}
                   className="hover:text-[#B97845] transition-colors cursor-pointer text-left"
                 >
-                  Agroforestry & Direct Trade
+                  Direct Trade & Roaster Network
                 </button>
               </li>
               <li>

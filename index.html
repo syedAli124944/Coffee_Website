@@ -5,15 +5,125 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BREW. Specialty Coffee</title>
     <meta name="description" content="Artisan specialty coffee roastery featuring interactive portal hero, physical card deck, and complete e-commerce experience." />
+    <meta name="keywords" content="specialty coffee, artisan coffee roaster, single origin coffee, direct trade coffee, espresso, pourover, coffee beans online, third wave cafe, coffee subscription" />
+    <meta name="author" content="BREW. Specialty Coffee" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#F7F2E8" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Open Graph / Social Media Sharing -->
+    <meta property="og:site_name" content="BREW. Specialty Coffee" />
     <meta property="og:title" content="BREW. Specialty Coffee" />
     <meta property="og:description" content="Artisan specialty coffee roastery featuring interactive portal hero, physical card deck, and complete e-commerce experience." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://brew-specialty-coffee.app" />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&h=630&fit=crop&q=80" />
+    <meta property="og:image:alt" content="BREW. Specialty Coffee Roastery and Cupping Experience" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter Card Data -->
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <meta name="twitter:title" content="BREW. Specialty Coffee" />
+    <meta name="twitter:description" content="Artisan specialty coffee roastery featuring interactive portal hero, physical card deck, and complete e-commerce experience." />
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&h=630&fit=crop&q=80" />
+
+    <!-- High-Performance Resource Hints & Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Schema.org JSON-LD Structured Data for Local Business & E-Commerce -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CafeOrCoffeeShop",
+            "@id": "https://brew-specialty-coffee.app/#organization",
+            "name": "BREW. Specialty Coffee",
+            "description": "Artisan specialty coffee roastery featuring direct-trade single-origin coffees, small-batch roasting, and bakery.",
+            "url": "https://brew-specialty-coffee.app",
+            "logo": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400&h=400&fit=crop&q=80",
+            "image": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&h=630&fit=crop&q=80",
+            "priceRange": "$$",
+            "servesCuisine": ["Coffee", "Artisan Pastries", "Sourdough Tartines"],
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "742 Evergreen Artisan Way, Suite 4B",
+              "addressLocality": "Portland",
+              "addressRegion": "OR",
+              "postalCode": "97201",
+              "addressCountry": "US"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": "45.5152",
+              "longitude": "-122.6784"
+            },
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                "opens": "06:30",
+                "closes": "18:00"
+              },
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Saturday", "Sunday"],
+                "opens": "07:30",
+                "closes": "19:00"
+              }
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Specialty Coffee Roast Offerings",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Product",
+                    "name": "Ethiopia Yirgacheffe G1",
+                    "description": "Washed heirloom single origin with notes of Jasmine, Bergamot, and Peach."
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Product",
+                    "name": "Colombia Huila Pink Bourbon",
+                    "description": "Anaerobic fermented micro-lot with notes of Guava, Red Currant, and Cane Sugar."
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Product",
+                    "name": "Guatemala Antigua Los Volcanes",
+                    "description": "Volcanic soil washed bourbon with notes of Dark Chocolate, Orange Blossom, and Almond."
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#F7F2E8] text-[#4A3428] antialiased selection:bg-[#B97845]/20 selection:text-[#4A3428]">
+    <script>
+      // Gracefully prevent unhandled rejection overlays from expected Vite HMR disconnects in sandboxed environments
+      window.addEventListener('unhandledrejection', function(event) {
+        if (event && event.reason) {
+          var msg = String(event.reason.message || event.reason || '');
+          if (msg.includes('WebSocket') || msg.includes('vite') || msg.includes('ws:')) {
+            event.preventDefault();
+          }
+        }
+      });
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

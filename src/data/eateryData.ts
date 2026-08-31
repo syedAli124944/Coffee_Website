@@ -88,7 +88,7 @@ export const EATERY_ITEMS: EateryItem[] = [
     pairingCoffee: 'Ethiopia Yirgacheffe (Iced Pour Over)',
     calories: '360 kcal',
     dietary: ['Vegan', 'Dairy-Free', 'Nut-Free'],
-    image: 'https://images.unsplash.com/photo-1588137378633-dea1336ce1e2?q=80&w=1200&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?q=80&w=1200&auto=format&fit=crop',
     isPopular: true
   },
   {

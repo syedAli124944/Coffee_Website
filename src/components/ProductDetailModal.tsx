@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Plus, Minus, ShoppingBag, ArrowRight, Check, Coffee, Droplets, Flame, Scale } from 'lucide-react';
 import { Product, GrindType } from '../types';
 
@@ -23,13 +23,30 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onAddToCart,
   onDirectCheckout
 }) => {
-  if (!product) return null;
-
-  const [selectedSize, setSelectedSize] = useState<string>(product.variants[0]?.size || '250g');
+  const [selectedSize, setSelectedSize] = useState<string>('250g');
   const [selectedGrind, setSelectedGrind] = useState<GrindType>('Whole Bean');
   const [quantity, setQuantity] = useState<number>(1);
   const [activeImageIdx, setActiveImageIdx] = useState<number>(0);
   const [isAdded, setIsAdded] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (product?.variants?.[0]?.size) {
+      setSelectedSize(product.variants[0].size);
+      setActiveImageIdx(0);
+      setQuantity(1);
+    }
+  }, [product]);
+
+  useEffect(() => {
+    if (!product) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [product, onClose]);
+
+  if (!product) return null;
 
   const currentVariant = product.variants.find(v => v.size === selectedSize) || product.variants[0];
   const unitPrice = currentVariant ? currentVariant.price : product.basePrice;
@@ -62,8 +79,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-title"
+      onClick={onClose}
     >
-      <div className="relative w-full max-w-4xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-8">
+      <div
+        className="relative w-full max-w-4xl bg-[#F7F2E8] rounded-3xl border border-[rgba(74,52,40,0.18)] shadow-2xl overflow-hidden my-8"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -82,6 +103,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <img
                   src={product.images[activeImageIdx] || product.images[0]}
                   alt={product.name}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=1200&auto=format&fit=crop';
+                  }}
                   className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                 />
                 <div className="absolute top-3 left-3 bg-[#F7F2E8]/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-sora font-semibold tracking-wider text-[#6B4632] uppercase border border-[rgba(74,52,40,0.1)]">
@@ -102,7 +129,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           : 'border-[rgba(74,52,40,0.12)] opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <img src={img} alt="" className="w-full h-full object-cover" />
+                      <img
+                        src={img}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.src = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=1200&auto=format&fit=crop';
+                        }}
+                        className="w-full h-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>

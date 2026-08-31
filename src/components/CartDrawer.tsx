@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react';
 import { Cart, GrindType } from '../types';
 
@@ -21,10 +21,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onCheckout,
   onExploreProducts
 }) => {
-  if (!isOpen) return null;
-
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
 
   const items = cart?.items || [];
   const subtotal = cart?.subtotal || 0;
@@ -38,10 +47,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       className="fixed inset-0 z-50 overflow-hidden bg-[#4A3428]/40 backdrop-blur-xs flex justify-end animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
       <div
         id="cart-drawer-panel"
         className="w-full max-w-md bg-[#F7F2E8] h-full shadow-2xl flex flex-col border-l border-[rgba(74,52,40,0.18)] animate-slideLeft"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-[rgba(74,52,40,0.12)] bg-[#EDE3D2]/50 flex items-center justify-between">
@@ -112,8 +123,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 {/* Thumbnail */}
                 <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#EDE3D2] shrink-0 border border-[rgba(74,52,40,0.1)]">
                   <img
-                    src={item.product?.images?.[0] || item.product?.images?.[0]}
+                    src={item.product?.images?.[0] || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=1200&auto=format&fit=crop'}
                     alt={item.product?.name}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=1200&auto=format&fit=crop';
+                    }}
                     className="w-full h-full object-cover"
                   />
                 </div>

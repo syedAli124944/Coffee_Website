@@ -130,18 +130,22 @@ export const ScrollCoffeeCup: React.FC = () => {
   return (
     <div
       id="scroll-floating-coffee-cup"
-      className="fixed z-30 pointer-events-auto select-none"
+      className="fixed z-30 pointer-events-none select-none"
       style={{
         left: 0,
         top: 0,
         transform: `translate3d(${cupTransform.x}px, ${cupTransform.y}px, 0) translate(-50%, -50%) scale(${cupTransform.scale}) rotate(${cupTransform.rotate}deg)`,
         opacity: cupTransform.opacity,
-        willChange: 'transform, opacity'
+        willChange: 'transform, opacity',
+        touchAction: 'pan-y'
       }}
-      onClick={() => setSteamActive((prev) => !prev)}
       title="Artisan Hand-Crafted Coffee Cup"
     >
-      <div className="relative group cursor-pointer">
+      <div
+        className="relative group cursor-pointer pointer-events-auto"
+        onClick={() => setSteamActive((prev) => !prev)}
+        style={{ touchAction: 'pan-y' }}
+      >
         {/* Soft Dynamic Ambient Shadow under Saucer */}
         <div
           className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-48 h-8 rounded-[100%] bg-[#4A3428]/25 blur-md pointer-events-none transition-all duration-300"

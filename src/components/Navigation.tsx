@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingBag, User as UserIcon, Menu, X, Coffee, BookOpen, Compass, Mail, Utensils } from 'lucide-react';
+import { ShoppingBag, User as UserIcon, Menu, X, Coffee, BookOpen, Compass, Mail, Utensils, MapPin, MessageSquare } from 'lucide-react';
 import { User, Cart } from '../types';
 
 interface NavigationProps {
@@ -11,6 +11,8 @@ interface NavigationProps {
   onOpenCatalog: () => void;
   onOpenJournal: () => void;
   onOpenContact: () => void;
+  onOpenAbout?: () => void;
+  onOpenLocation?: () => void;
   onScrollToSection: (sectionId: string) => void;
 }
 
@@ -23,6 +25,8 @@ export const Navigation: React.FC<NavigationProps> = ({
   onOpenCatalog,
   onOpenJournal,
   onOpenContact,
+  onOpenAbout,
+  onOpenLocation,
   onScrollToSection
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -87,18 +91,11 @@ export const Navigation: React.FC<NavigationProps> = ({
               EATERY
             </button>
             <button
-              id="nav-link-roasters"
-              onClick={() => handleNavClick('roaster-section')}
-              className="text-[10.5px] font-sora font-medium tracking-[0.14em] text-[#4A3428] hover:text-[#B97845] transition-colors uppercase focus:outline-none cursor-pointer"
-            >
-              ROASTERS
-            </button>
-            <button
               id="nav-link-events"
-              onClick={() => handleNavClick('events-section')}
+              onClick={() => handleNavClick('reviews-section')}
               className="text-[10.5px] font-sora font-medium tracking-[0.14em] text-[#4A3428] hover:text-[#B97845] transition-colors uppercase focus:outline-none cursor-pointer"
             >
-              EVENTS
+              REVIEWS
             </button>
             <button
               id="nav-link-journal"
@@ -114,10 +111,17 @@ export const Navigation: React.FC<NavigationProps> = ({
             >
               CONTACT
             </button>
+            <button
+              id="nav-link-about"
+              onClick={() => handleNavClick(undefined, onOpenAbout)}
+              className="text-[10.5px] font-sora font-medium tracking-[0.14em] text-[#4A3428] hover:text-[#B97845] transition-colors uppercase focus:outline-none cursor-pointer"
+            >
+              ABOUT US
+            </button>
           </nav>
 
           {/* Right Action Icons & CTA */}
-          <div className="flex items-center space-x-3 sm:space-x-4">
+          <div className="flex items-center space-x-2.5 sm:space-x-3.5">
             {/* Account Action */}
             <button
               id="nav-user-account-btn"
@@ -168,6 +172,25 @@ export const Navigation: React.FC<NavigationProps> = ({
               SHOP COFFEE
             </button>
 
+            {/* Red Animated Drop Layer Animation Icon for Mini Map */}
+            <button
+              id="nav-mini-map-drop-icon"
+              onClick={onOpenLocation}
+              className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer focus:outline-none hover:scale-110 active:scale-95 shadow-sm ml-0.5"
+              title="View Roastery Mini Map (Portland & NYC)"
+              aria-label="Open Roastery Mini Map"
+            >
+              {/* Concentric Red Drop Layer Ripple Waves */}
+              <span className="absolute -inset-1.5 rounded-full bg-red-500/25 animate-ping pointer-events-none" />
+              <span className="absolute -inset-1 rounded-full border-2 border-red-500/40 animate-pulse pointer-events-none" />
+              <span className="absolute inset-0 rounded-full bg-red-400/20" />
+              
+              {/* Red Map Pin / Drop Core */}
+              <div className="relative z-10 flex items-center justify-center w-5 h-5 rounded-full bg-red-600 text-white shadow-sm">
+                <MapPin className="w-3.5 h-3.5" />
+              </div>
+            </button>
+
             {/* Mobile Menu Toggle */}
             <button
               id="nav-mobile-menu-toggle"
@@ -185,7 +208,7 @@ export const Navigation: React.FC<NavigationProps> = ({
       {mobileMenuOpen && (
         <div
           id="mobile-nav-overlay"
-          className="fixed inset-0 z-30 bg-[#F7F2E8]/98 pt-[64px] px-6 pb-8 md:hidden flex flex-col justify-between backdrop-blur-md animate-fadeIn"
+          className="fixed inset-0 z-30 bg-[#F7F2E8]/98 pt-[64px] px-6 pb-8 md:hidden flex flex-col justify-between backdrop-blur-md animate-fadeIn overflow-y-auto"
         >
           <div className="space-y-3.5 pt-4">
             <div className="text-[10px] font-sora font-semibold tracking-[0.18em] text-[#A39486] uppercase mb-2">
@@ -216,16 +239,23 @@ export const Navigation: React.FC<NavigationProps> = ({
               04 / MORNING EATERY & BAKERY
             </button>
             <button
-              onClick={() => handleNavClick('roaster-section')}
+              onClick={() => handleNavClick('reviews-section')}
               className="block w-full text-left py-2 text-[15px] font-syne font-semibold text-[#4A3428] hover:text-[#B97845] border-b border-[rgba(74,52,40,0.08)]"
             >
-              05 / ROASTERS ROSTER
+              05 / COMMUNITY REVIEWS
             </button>
             <button
-              onClick={() => handleNavClick('events-section')}
-              className="block w-full text-left py-2 text-[15px] font-syne font-semibold text-[#4A3428] hover:text-[#B97845] border-b border-[rgba(74,52,40,0.08)]"
+              onClick={() => handleNavClick(undefined, onOpenLocation)}
+              className="block w-full text-left py-2 text-[15px] font-syne font-semibold text-[#4A3428] hover:text-[#B97845] border-b border-[rgba(74,52,40,0.08)] flex items-center justify-between"
             >
-              06 / WORKSHOPS & EVENTS
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
+                </span>
+                <span>06 / ROASTERY MINI MAP</span>
+              </div>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-sora font-semibold">PDX & NYC</span>
             </button>
             <button
               onClick={() => handleNavClick(undefined, onOpenJournal)}
@@ -238,6 +268,12 @@ export const Navigation: React.FC<NavigationProps> = ({
               className="block w-full text-left py-2 text-[15px] font-syne font-semibold text-[#4A3428] hover:text-[#B97845] border-b border-[rgba(74,52,40,0.08)]"
             >
               08 / CONTACT & SUPPORT
+            </button>
+            <button
+              onClick={() => handleNavClick(undefined, onOpenAbout)}
+              className="block w-full text-left py-2 text-[15px] font-syne font-semibold text-[#4A3428] hover:text-[#B97845] border-b border-[rgba(74,52,40,0.08)]"
+            >
+              09 / ABOUT US & ROASTERS
             </button>
           </div>
 
